@@ -1,0 +1,105 @@
+<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratoire d’optimisation — CST5</title><style>
+:root{font-family:system-ui,Segoe UI,Arial,sans-serif;color:#182337;background:#f2f5fa}*{box-sizing:border-box}body{margin:0}header{background:#16345a;color:white;padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:1.35rem;margin:0}button,select,input{font:inherit}button{cursor:pointer;border:1px solid #b7c5d6;border-radius:7px;padding:8px 12px;background:white;color:#16345a}button:hover{background:#eaf2fd}.active{background:#dbeafe;border-color:#2563eb;font-weight:700}.layout{display:grid;grid-template-columns:minmax(400px,1fr) minmax(560px,600px);gap:15px;padding:15px;max-width:1750px;margin:auto}.panel{background:white;border-radius:12px;box-shadow:0 2px 12px #1232;padding:15px}.chart{min-height:570px;display:flex;flex-direction:column}.chart svg{width:100%;height:auto;max-height:76vh;flex:1;touch-action:pan-y}h2{font-size:1.13rem;margin:0 0 12px}h3{font-size:1rem;margin:18px 0 9px}.small{color:#526477;font-size:.88rem}.controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.control{margin:12px 0}.control label{display:block;margin-bottom:6px}.control input[type=range]{width:100%}.constraint{display:flex;gap:9px;align-items:center;margin:8px 0}.constraint input{accent-color:#2262ad;width:18px;height:18px}.chip{width:15px;height:15px;border-radius:3px;display:inline-block}.number{width:70px;padding:5px;border:1px solid #b6c3d3;border-radius:5px}.answers{background:#eef5ff;padding:12px;border-radius:8px;margin-top:10px}.hidden{display:none!important}.note{font-size:.84rem;color:#536277}.footer{padding:5px 16px 16px;text-align:center;color:#526477;font-size:.82rem}.student .teacherOnly{display:none!important}.status{font-weight:650;color:#124e38}#graph text{font-family:system-ui,Arial;font-size:12px;fill:#334155}#graph .axisLabel{font-size:16px;font-weight:700}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;margin-top:6px}.legend span{display:flex;align-items:center;gap:5px}.constraint{border-bottom:1px solid #edf1f6;padding-bottom:7px;flex-wrap:wrap}.constraint .number{width:58px}.constraint select{padding:5px;border:1px solid #b6c3d3;border-radius:5px}.constraint .delete{padding:4px 9px}.zoom{display:flex;gap:5px;align-items:center}.zoom button{font-weight:700}.constraint .check{width:18px;height:18px}.constraint .formula{display:flex;gap:4px;align-items:center;flex-wrap:wrap}@media(max-width:900px){.layout{grid-template-columns:1fr}.chart{min-height:400px}.chart svg{max-height:65vh}}@media print{header button,.side button,.control input{display:none!important}.layout{display:block}.side{break-before:page}.panel{box-shadow:none}}
+
+/* Version 4 : saisie claire et équations sur une ligne */
+.number,.constraint select{background:#f7faff;color:#24364c;border:1px solid #dbe5f0}
+.number:focus,.constraint select:focus{background:#fff;outline:2px solid #92baf0;outline-offset:1px}
+.constraint{flex-wrap:nowrap;gap:6px;align-items:center}
+.constraint .formula{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:3px;align-items:center;width:max-content}
+.constraint .number{width:51px;min-width:0;padding:5px 3px;text-align:center;font-size:.9rem}
+.constraint select{padding:5px 2px;font-size:.88rem;max-width:100%}
+.constraint .check{flex-shrink:0}.constraint .chip{flex-shrink:0}
+.constraint .delete{padding:4px 7px;flex-shrink:0}
+.constraint .editor{min-width:0!important;overflow-x:auto;scrollbar-width:thin}
+.constraint .editor>select{align-self:flex-start;max-width:100%}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.chart{min-height:400px}}
+
+/* V5 : chaque contrainte tient sur une seule ligne, sans bande vide. */
+.constraint{display:grid;grid-template-columns:18px 15px minmax(0,1fr) 28px;column-gap:6px;align-items:center}
+.constraint .editor{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;min-width:0;overflow:visible}
+.constraint .editor>select{width:126px;flex:0 0 126px;font-size:.78rem;padding:5px 2px;align-self:center}
+.constraint .formula{display:flex;flex:1;min-width:0;width:auto;gap:4px;align-items:center;justify-content:flex-start}
+.constraint .formula .number{width:clamp(43px,4vw,60px);flex:0 1 60px}
+.constraint .formula select{flex:0 0 42px}
+.constraint .delete{width:28px;padding:4px}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.constraint .editor>select{width:150px;flex-basis:150px}}
+@media(max-width:650px){.constraint{grid-template-columns:18px 15px minmax(0,1fr) 26px;gap:4px}.constraint .editor{gap:4px!important}.constraint .editor>select{width:104px;flex-basis:104px}.constraint .formula{gap:2px}.constraint .formula .number{width:39px;flex-basis:39px;padding:4px 1px;font-size:.78rem}.constraint .formula select{flex-basis:37px}}
+
+/* V6 : retour au formulaire sur deux lignes, sans colonne vide avant le bouton supprimer. */
+.constraint{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:nowrap}
+.constraint .editor{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;flex:0 1 auto!important;width:max-content;min-width:0;overflow:visible}
+.constraint .editor>select{width:auto!important;min-width:120px;max-width:180px;flex:none!important;align-self:flex-start;font-size:.88rem;padding:5px}
+.constraint .formula{display:flex;flex:0 0 auto!important;width:max-content!important;flex-wrap:nowrap;white-space:nowrap;gap:4px;align-items:center}
+.constraint .formula .number{width:62px!important;flex:0 0 62px!important;padding:5px 3px;font-size:.9rem}
+.constraint .formula select{flex:0 0 auto!important;min-width:43px}
+.constraint .delete{margin-left:4px;width:34px;flex:0 0 34px;padding:5px}
+@media(max-width:650px){.constraint .formula .number{width:49px!important;flex-basis:49px!important}.constraint{gap:4px}.constraint .delete{margin-left:0}}
+/* V7 : la colonne de saisie occupe seulement sa largeur utile. */
+@media(min-width:1101px){.layout{grid-template-columns:minmax(400px,1fr) 515px;max-width:none}.side{min-width:0}}
+@media(min-width:901px) and (max-width:1100px){.layout{grid-template-columns:1fr}}
+/* V8 : colonne latérale ajustée au contenu, sans espace à droite du bouton moins. */
+@media(min-width:1101px){.layout{grid-template-columns:minmax(400px,1fr) 485px;gap:12px;padding:12px}.side{padding:12px}.constraint{gap:6px}.constraint .delete{margin-left:2px}}
+</style></head><body><header><h1>Laboratoire interactif — Optimisation CST5</h1><div class="controls"><button id="mode" class="active">Mode enseignant</button><span class="zoom"><button id="zoomOut" title="Dézoomer">−</button><button id="zoomReset" title="Zoom 100 %">100 %</button><button id="zoomIn" title="Zoomer">+</button></span><button id="reset">Réinitialiser</button></div></header><main class="layout"><section class="panel chart"><div class="controls" style="justify-content:space-between"><h2>Plan cartésien et région réalisable</h2><span class="status" id="status"></span></div><svg id="graph" viewBox="0 0 740 630" role="img" aria-label="Graphique interactif des contraintes et de la droite objectif"></svg><div class="legend"><span><i class="chip" style="background:#84c5aa"></i> Région réalisable</span><span><i class="chip" style="background:#d63645"></i> Droite objectif</span><span><i class="chip" style="background:#1f2937"></i> Sommets</span></div><p class="note">Les intersections et le maximum sont recalculés lorsque les coefficients de l'objectif changent. Graphique utilisable sans Internet.</p></section><aside class="panel side"><h2>Mission : maximiser un profit</h2><p>On cherche à maximiser <strong>Z = ax + by</strong> sous les contraintes suivantes :</p><div id="constraints"></div><div class="controls teacherOnly"><button id="addConstraint">＋ Ajouter une contrainte</button><button id="removeConstraint">− Enlever la dernière</button></div><p class="note">Choisis la forme ax + by ≤ c, ou directement y ≥ ax + b. Pour les contraintes à une variable, le sens de l’inégalité s’inverse automatiquement si tu changes le signe du coefficient. La case permet de masquer la contrainte sans la supprimer. Les inéquations strictes (< et >) sont représentées par des droites pointillées; les autres restent continues.</p><div class="control"><label><input type="checkbox" id="region" checked> Afficher la région réalisable</label><label><input type="checkbox" id="vertices" checked> Afficher les sommets</label><label><input type="checkbox" id="labels"> Afficher les coordonnées des sommets</label><label><input type="checkbox" id="obj" checked> Afficher la droite baladeuse</label></div><h3>Fonction objectif</h3><div class="controls"><label>a = <input id="a" class="number" type="number" min="-10" max="10" step="1" value="3"></label><label>b = <input id="b" class="number" type="number" min="-10" max="10" step="1" value="2"></label></div><div class="control"><label for="z">Déplacer la droite baladeuse : <strong id="zval"></strong></label><input type="range" id="z" min="0" max="60" step="0.25" value="18"></div><div class="controls"><button id="optimal">Placer à l'optimum</button><button id="toggleAnswer">Afficher le corrigé</button></div><div class="answers hidden" id="answer"><strong>Corrigé</strong><div id="answerText"></div></div><div class="teacherOnly"><h3>Pour l'enseignant</h3><p class="small">Masque une ou plusieurs contraintes pour montrer leur effet sur le polygone. Le mode élève cache le corrigé jusqu'à ce qu'il soit demandé.</p><button id="showAll">Afficher toutes les contraintes</button></div><p class="note">Les changements de contraintes et les sommets sont recalculés automatiquement. Le bouton Réinitialiser restaure les cinq contraintes initiales. Le bouton + ajoute par défaut y ≥ 2x.</p></aside></main><div class="footer">Outil pédagogique autonome — CST5 · Traits continus pour ≤ et ≥ ; pointillés pour < et >.</div><script>
+const DEFAULT=[[1,0,0,'≥'],[0,1,0,'≥'],[1,1,10,'≤'],[2,1,14,'≤'],[1,2,16,'≤']];
+const COLORS=['#496eae','#8d6cb4','#c17a24','#287b8e','#a14b80','#1b8064','#a6582d','#6163ad','#b34848'];
+
+let C=[],student=false,zoom=1;
+const $=id=>document.getElementById(id),svg=$('graph'),NS='http://www.w3.org/2000/svg';
+const W=740,H=630,L=65,R=25,T=24,B=56;
+let range=12;const X=x=>L+x*(W-L-R)/range,Y=y=>H-B-y*(H-T-B)/range;
+function el(tag,attrs={},value){let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(value!==undefined)e.textContent=value;svg.appendChild(e);return e}
+function line(x1,y1,x2,y2,attrs={}){el('line',{x1,y1,x2,y2,...attrs})}
+function txt(x,y,value,attrs={}){el('text',{x,y,...attrs},value)}
+function fmt(v){return Number((Math.abs(v)<1e-8?0:v).toFixed(3)).toLocaleString('fr-CA',{maximumFractionDigits:3})}
+function normalized(c){let factor=(c.op==='≥'||c.op==='>')?-1:1;return {a:factor*c.a,b:factor*c.b,c:factor*c.c}}
+function inside(c,p){let v=normalized(c);return v.a*p.x+v.b*p.y<=v.c+1e-8}
+function clip(poly,c){let q=normalized(c),out=[];for(let j=0;j<poly.length;j++){let u=poly[j],v=poly[(j+1)%poly.length],fu=q.a*u.x+q.b*u.y-q.c,fv=q.a*v.x+q.b*v.y-q.c,iu=fu<=1e-8,iv=fv<=1e-8;if(iu)out.push(u);if(iu!==iv){let t=fu/(fu-fv);out.push({x:u.x+t*(v.x-u.x),y:u.y+t*(v.y-u.y)})}}return out}
+function polygon(){let p=[{x:0,y:0},{x:range,y:0},{x:range,y:range},{x:0,y:range}];for(let c of C)if(c.enabled)p=clip(p,c);return p}
+function vertices(){let active=C.filter(c=>c.enabled).map(normalized),pts=[];for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){let u=active[i],v=active[j],d=u.a*v.b-v.a*u.b;if(Math.abs(d)<1e-10)continue;let x=(u.c*v.b-v.c*u.b)/d,y=(u.a*v.c-v.a*u.c)/d;if(active.every(c=>c.a*x+c.b*y<=c.c+1e-7)&&!pts.some(p=>Math.hypot(p.x-x,p.y-y)<1e-6))pts.push({x,y})}return pts.sort((p,q)=>p.x-q.x||p.y-q.y)}
+function boundary(a,b,c){let pts=[];for(let x of [0,range])if(Math.abs(b)>1e-12){let y=(c-a*x)/b;if(y>=0&&y<=range)pts.push({x,y})}for(let y of [0,range])if(Math.abs(a)>1e-12){let x=(c-b*y)/a;if(x>=0&&x<=range)pts.push({x,y})}let unique=pts.filter((p,i)=>pts.findIndex(q=>Math.hypot(p.x-q.x,p.y-q.y)<1e-7)===i);return unique.length>=2?[unique[0],unique[1]]:null}
+function draw(){range=12/zoom;svg.replaceChildren();let a=Number($('a').value)||0,b=Number($('b').value)||0,z=Number($('z').value),poly=polygon(),vs=vertices();let step=range<=8?1:range<=20?2:range<=40?5:10;for(let n=0;n<=range+1e-7;n+=step){line(X(n),Y(0),X(n),Y(range),{stroke:n===0?'#263b53':'#e4eaf1','stroke-width':n===0?2:1});line(X(0),Y(n),X(range),Y(n),{stroke:n===0?'#263b53':'#e4eaf1','stroke-width':n===0?2:1});txt(X(n)-4,Y(0)+23,fmt(n));if(n)txt(X(0)-32,Y(n)+4,fmt(n))}txt(X(range)+8,Y(0)+6,'x',{class:'axisLabel'});txt(X(0)-6,Y(range)-10,'y',{class:'axisLabel'});
+if($('region').checked&&poly.length>=3)el('polygon',{points:poly.map(p=>`${X(p.x)},${Y(p.y)}`).join(' '),fill:'#84c5aa','fill-opacity':'.48',stroke:'#1e7559','stroke-width':2});
+C.forEach((c,i)=>{if(!c.enabled)return;let p=boundary(c.a,c.b,c.c);if(p)line(X(p[0].x),Y(p[0].y),X(p[1].x),Y(p[1].y),{stroke:COLORS[i%COLORS.length],'stroke-width':4.5,'stroke-linecap':'round',...(c.op==='<'||c.op==='>'?{'stroke-dasharray':'10 8'}:{})})});
+if($('obj').checked&&(a||b)){let p=boundary(a,b,z);if(p)line(X(p[0].x),Y(p[0].y),X(p[1].x),Y(p[1].y),{stroke:'#d63645','stroke-width':4})}
+if($('vertices').checked)vs.filter(p=>p.x>=0&&p.y>=0&&p.x<=range&&p.y<=range).forEach(p=>{el('circle',{cx:X(p.x),cy:Y(p.y),r:5,fill:'#182337',stroke:'white','stroke-width':1.5});if($('labels').checked)txt(X(p.x)+8,Y(p.y)-10,`(${fmt(p.x)} ; ${fmt(p.y)})`,{'font-weight':700})});
+let vals=vs.map(p=>({...p,z:a*p.x+b*p.y}));let max=vals.length?Math.max(...vals.map(p=>p.z)):NaN;let winners=vals.filter(p=>Math.abs(p.z-max)<1e-7);let strict=C.some(c=>c.enabled&&(c.op==='<'||c.op==='>'));let bounded=poly.length>0&&!poly.some(p=>Math.abs(p.x-range)<1e-7||Math.abs(p.y-range)<1e-7);let feasible=poly.length>0||vs.length>0;
+$('zval').textContent=fmt(z);$('status').textContent=!feasible?'Région vide':bounded?'Région bornée':'Région possiblement non bornée';
+let rows=vals.map(p=>`<tr><td>(${fmt(p.x)} ; ${fmt(p.y)})</td><td>${fmt(p.z)}</td></tr>`).join('');
+$('answerText').innerHTML=!feasible?'Aucune solution réalisable.':!bounded?'<p>La région touche la limite de la fenêtre. Le maximum ne peut pas être certifié : vérifiez si la région est non bornée et adaptez le zoom.</p>':`<p>Évaluer Z = ${fmt(a)}x + ${fmt(b)}y à chaque sommet :</p><table style="width:100%;text-align:left"><tr><th>Sommet</th><th>Z</th></tr>${rows}</table><p><strong>${strict?'Borne supérieure potentielle':'Maximum'} : ${fmt(max)}</strong> ${strict?'(une frontière stricte peut empêcher de l’atteindre).':'au(x) sommet(s) '+winners.map(p=>`(${fmt(p.x)} ; ${fmt(p.y)})`).join(' et ')+'.'}</p>${winners.length>1?'<p>Plusieurs solutions optimales peuvent se trouver sur un segment.</p>':''}`;
+return {max,bounded};}
+function flip(op){return ({'≤':'≥','≥':'≤','<':'>','>':'<'})[op]}
+function canonicalize(c){
+ if(Math.abs(c.a)<1e-10 && Math.abs(c.b)>1e-10 && c.b<0){c.b=-c.b;c.c=-c.c;c.op=flip(c.op)}
+ else if(Math.abs(c.b)<1e-10 && Math.abs(c.a)>1e-10 && c.a<0){c.a=-c.a;c.c=-c.c;c.op=flip(c.op)}
+}
+function makeConstraint(row){let c=C[row];let wrap=document.createElement('div');wrap.className='constraint';let ck=document.createElement('input');ck.type='checkbox';ck.className='check';ck.checked=c.enabled;ck.title='Afficher ou masquer';ck.onchange=()=>{c.enabled=ck.checked;draw()};wrap.appendChild(ck);let chip=document.createElement('span');chip.className='chip';chip.style.background=COLORS[row%COLORS.length];wrap.appendChild(chip);
+let editor=document.createElement('div');editor.className='editor';editor.style.cssText='display:flex;flex-direction:column;gap:5px;flex:1;min-width:0';
+let mode=document.createElement('select');mode.title='Forme de la contrainte';
+[['standard','ax + by ≤ c'],['slope','y ≥ ax + b']].forEach(([v,t])=>{let o=document.createElement('option');o.value=v;o.textContent=t;mode.append(o)});
+mode.value=c.form||'standard';mode.onchange=()=>{c.form=mode.value;sync()};editor.append(mode);
+let f=document.createElement('span');f.className='formula';
+function number(field,callback){let input=document.createElement('input');input.type='number';input.step='any';input.className='number';input.value=field;input.onchange=()=>{if(input.value==='')return;callback(Number(input.value));canonicalize(c);sync()};return input}
+let op=document.createElement('select');['≤','≥','<','>'].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;op.appendChild(o)});op.value=c.op;op.onchange=()=>{c.op=op.value;draw()};
+if(mode.value==='slope'){
+ // ax+by op c -> y op ax+b, reversing when b<0
+ let b=Math.abs(c.b)>1e-10?c.b:1,m=-c.a/b,p=c.c/b,displayOp=b>0?c.op:flip(c.op);
+ let sop=document.createElement('select');['≤','≥','<','>'].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;sop.append(o)});sop.value=displayOp;
+ function update(mv,pv,ov){c.a=-mv;c.b=1;c.c=pv;c.op=ov;sync()}
+ f.append(document.createTextNode('y '),sop,number(m,v=>update(v,p,sop.value)),document.createTextNode('x + '),number(p,v=>update(m,v,sop.value)));
+ sop.onchange=()=>update(m,p,sop.value);
+}else{
+ f.append(number(c.a,v=>{c.a=v}),document.createTextNode('x +'),number(c.b,v=>{c.b=v}),document.createTextNode('y'),op,number(c.c,v=>{c.c=v}));
+}
+editor.append(f);wrap.appendChild(editor);
+let del=document.createElement('button');del.className='delete teacherOnly';del.textContent='−';del.title='Supprimer cette contrainte';del.onclick=()=>{C.splice(row,1);sync()};wrap.appendChild(del);return wrap}
+function sync(){C.forEach(c=>canonicalize(c));$('constraints').replaceChildren(...C.map((_,i)=>makeConstraint(i)));draw()}
+function reset(){C=DEFAULT.map(([a,b,c,op])=>({a,b,c,op,enabled:true}));zoom=1;$('a').value=3;$('b').value=2;$('z').min=-100;$('z').max=100;$('z').value=18;['region','vertices','obj'].forEach(id=>$(id).checked=true);$('labels').checked=false;$('answer').classList.add('hidden');$('toggleAnswer').textContent='Afficher le corrigé';sync()}
+['a','b','z','region','vertices','labels','obj'].forEach(id=>$(id).addEventListener('input',draw));
+$('addConstraint').onclick=()=>{C.push({a:-2,b:1,c:0,op:'≥',enabled:true,form:'slope'});sync()};
+$('removeConstraint').onclick=()=>{if(C.length){C.pop();sync()}};
+$('zoomIn').onclick=()=>{zoom=Math.min(zoom*1.5,12);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(zoom/1.5,.125);draw()};$('zoomReset').onclick=()=>{zoom=1;draw()};
+$('optimal').onclick=()=>{let result=draw();if(result.bounded&&Number.isFinite(result.max)){$('z').min=Math.min(Number($('z').min),Math.floor(result.max-10));$('z').max=Math.max(Number($('z').max),Math.ceil(result.max+10));$('z').value=result.max;draw()}else alert('Impossible de certifier un maximum : région vide ou possiblement non bornée.')};
+$('toggleAnswer').onclick=()=>{let hidden=$('answer').classList.toggle('hidden');$('toggleAnswer').textContent=hidden?'Afficher le corrigé':'Masquer le corrigé'};
+$('mode').onclick=()=>{student=!student;document.body.classList.toggle('student',student);$('mode').textContent=student?'Mode élève':'Mode enseignant';$('answer').classList.add('hidden');$('toggleAnswer').textContent='Afficher le corrigé'};
+$('showAll').onclick=()=>{C.forEach(c=>c.enabled=true);sync()};$('reset').onclick=reset;reset();
+</script></body></html>
